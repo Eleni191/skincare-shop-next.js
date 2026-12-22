@@ -76,7 +76,7 @@ function ProductsContent() {
     if (searchParam) params.set("search", searchParam);
 
     const query = params.toString();
-    const url = `http://127.0.0.1:8000/api/v1/products${query ? `?${query}` : ""}`;
+   const url = `https://skinova-backend-pqep.onrender.com/api/v1/products${query ? `?${query}` : ""}`;
 
     setLoading(true);
     setError(null);

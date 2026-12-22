@@ -110,7 +110,7 @@ export default function QuizPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/v1/quiz/submit", {
+      const res = await fetch("https://skinova-backend-pqep.onrender.com/api/v1/quiz/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(finalAnswers),

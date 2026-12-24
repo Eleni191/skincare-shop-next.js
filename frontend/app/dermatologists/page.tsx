@@ -1,35 +1,6 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
 
-type Dermatologist = {
-  id: number;
-  name: string;
-  title: string;
-  specialty: string;
-  experience_years: number;
-  clinic: string;
-  location: string;
-  image: string;
-  bio: string;
-  tips: string[];
-  skin_types: string[];
-  concerns: string[];
-};
-
 export default function DermatologistsPage() {
-  const [doctors, setDoctors] = useState<Dermatologist[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("http://127.0.0.1:8000/api/v1/dermatologists")
-      .then((res) => res.json())
-      .then((data) => setDoctors(data.dermatologists ?? []))
-      .catch(() => setDoctors([]))
-      .finally(() => setLoading(false));
-  }, []);
-
   return (
     <main className="min-h-screen bg-[#F7F7F2] py-12 px-4 md:px-8">
       <div className="max-w-[1200px] mx-auto">
@@ -47,61 +18,57 @@ export default function DermatologistsPage() {
           </p>
         </div>
 
-        {loading && (
-          <p className="text-center text-gray-400 text-sm py-20">Loading experts…</p>
-        )}
+        {/* Single static profile card */}
+        <div className="max-w-md mx-auto">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
 
-        {!loading && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {doctors.map((doc) => (
-              <div
-                key={doc.id}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col"
-              >
-                {/* Top profile */}
-                <div className="p-6 border-b border-gray-100 text-center">
-                  <div className="w-24 h-24 mx-auto rounded-full bg-[#E8EBDD] overflow-hidden mb-4">
-                    <img
-                      src={doc.image}
-                      alt={doc.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <h2 className="text-base font-bold text-[#454B3B]">{doc.name}</h2>
-                  <p className="text-xs text-[#899477] font-medium mt-1">{doc.title}</p>
-                  <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#E8EBDD] text-[10px] font-bold uppercase tracking-wider text-[#454B3B]">
-                    {doc.specialty}
-                  </div>
-                  <p className="text-xs text-gray-400 mt-3">
-                    {doc.experience_years}+ years experience • {doc.clinic}
-                  </p>
-                </div>
-
-                {/* Bio */}
-                <div className="p-6 flex flex-col flex-grow">
-                  <p className="text-xs text-gray-600 leading-relaxed mb-4">
-                    {doc.bio}
-                  </p>
-
-                  {/* Advice tips */}
-                  <div className="bg-[#F7F7F2] rounded-xl p-4">
-                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#454B3B] mb-2">
-                      Expert Advice
-                    </h3>
-                    <ul className="space-y-2">
-                      {doc.tips.map((tip, idx) => (
-                        <li key={idx} className="text-xs text-gray-600 flex items-start gap-2">
-                          <span className="text-[#899477] font-bold">•</span>
-                          <span>{tip}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+            <div className="p-6 border-b border-gray-100 text-center">
+              <div className="w-24 h-24 mx-auto rounded-full bg-[#E8EBDD] overflow-hidden mb-4">
+                <img
+                  src="/images/doc1.png"
+                  alt="Dr. Hana Tesfaye"
+                  className="w-full h-full object-cover"
+                />
               </div>
-            ))}
+              <h2 className="text-base font-bold text-[#454B3B]">Dr. Hana Tesfaye</h2>
+              <p className="text-xs text-[#899477] font-medium mt-1">
+                Board-Certified Dermatologist
+              </p>
+              <div className="inline-block mt-3 px-3 py-1 rounded-full bg-[#E8EBDD] text-[10px] font-bold uppercase tracking-wider text-[#454B3B]">
+                Acne & Oily Skin
+              </div>
+              <p className="text-xs text-gray-400 mt-3">
+                9+ years experience • Addis Skin Clinic
+              </p>
+            </div>
+
+            <div className="p-6 flex flex-col flex-grow">
+              <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                Specializes in acne management, oily skin control, and barrier-friendly routines for teenagers and adults.
+              </p>
+
+              <div className="bg-[#F7F7F2] rounded-xl p-4">
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-[#454B3B] mb-2">
+                  Expert Advice
+                </h3>
+                <ul className="space-y-2">
+                  <li className="text-xs text-gray-600 flex items-start gap-2">
+                    <span className="text-[#899477] font-bold">•</span>
+                    <span>Use a gentle salicylic acid cleanser 3–4 times a week — not twice a day.</span>
+                  </li>
+                  <li className="text-xs text-gray-600 flex items-start gap-2">
+                    <span className="text-[#899477] font-bold">•</span>
+                    <span>Niacinamide 5% helps regulate oil without stripping your barrier.</span>
+                  </li>
+                  <li className="text-xs text-gray-600 flex items-start gap-2">
+                    <span className="text-[#899477] font-bold">•</span>
+                    <span>Never skip moisturizer, even if your skin feels oily.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
-        )}
+        </div>
 
         <div className="text-center mt-12">
           <Link

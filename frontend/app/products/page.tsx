@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useCart } from "@/components/CartContext";
+
 
 type Product = {
   id: number;
@@ -62,7 +62,7 @@ function ProductsContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState(searchParam);
-  const { addToCart } = useCart();
+
 
   useEffect(() => {
     setSearchInput(searchParam);
@@ -351,15 +351,7 @@ function ProductsContent() {
                       </p>
 
                       <button
-                        onClick={() =>
-                          addToCart({
-                            id: product.id,
-                            name: product.name,
-                            price: product.price,
-                            image: product.image,
-                            brand: product.brand,
-                          })
-                        }
+                      
                         className="mt-auto w-full bg-[#454B3B] text-white text-[10px] font-bold tracking-widest py-2 rounded hover:bg-[#68715B] transition-colors"
                       >
                         ADD TO CART

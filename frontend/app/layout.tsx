@@ -1,7 +1,7 @@
 import Footer from "@/components/Footer";
-import "./globals.css"; 
+import "./globals.css";
 import Navbar from "@/components/Navbar";
-import { CartProvider } from "@/components/CartContext";
+
 export default function RootLayout({
   children,
 }: {
@@ -11,11 +11,9 @@ export default function RootLayout({
     <html lang="en">
       <title>Skinova</title>
       <body>
-        <CartProvider>
-          <Navbar />
-          {children}
-          <Footer />
-        </CartProvider>
+        <Navbar />
+        {children}
+        <Footer />
       </body>
     </html>
   );

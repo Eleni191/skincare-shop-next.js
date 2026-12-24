@@ -140,7 +140,7 @@ export default function DermatologistAdvice() {
               onClick={() => setSelected(null)}
               className="absolute top-3 right-4 text-gray-400 hover:text-[#454B3B] text-lg"
             >
-              ✕
+              X
             </button>
 
             <div className="flex items-center gap-4 mb-4">
@@ -167,7 +167,7 @@ export default function DermatologistAdvice() {
             </p>
 
             <p className="text-[11px] text-gray-400">
-              ⓘ General skincare guidance, not a medical diagnosis. Consult a dermatologist in person for persistent skin conditions.
+               General skincare guidance, not a medical diagnosis. Consult a dermatologist in person for persistent skin conditions.
             </p>
           </div>
         </div>

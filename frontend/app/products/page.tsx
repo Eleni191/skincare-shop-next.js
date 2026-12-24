@@ -1,9 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useState } from "react";
 import Link from "next/link";
-import { useCart } from "@/components/CartContext";
+
 
 type Product = {
   id: number;
@@ -12,18 +11,181 @@ type Product = {
   description: string;
   price: number;
   image: string;
+  product_type: string;
+  skin_types: string[];
+  concerns: string[];
 };
 
-const skinTypeLabels: Record<string, string> = {
-  oily: "Oily Skin",
-  dry: "Dry Skin",
-  combination: "Combination Skin",
-  normal: "Normal Skin",
-  sensitive: "Sensitive Skin",
-};
+const products: Product[] = [
+  {
+    id: 1,
+    name: "Cerave Hydrating Cleanser",
+    brand: "CeraVe",
+    description: "Gentle daily cleanser",
+    price: 4000,
+    image: "/images/cerave.jpg",
+    product_type: "cleanser",
+    skin_types: ["dry", "normal", "sensitive"],
+    concerns: ["dryness", "sensitivity"],
+  },
+  {
+    id: 2,
+    name: "Dr. Rashel Vitamin C Serum",
+    brand: "Dr. Rashel",
+    description: "Brightening & Anti-Aging Face vitamin C",
+    price: 3200,
+    image: "/images/dr.jpg",
+    product_type: "serum",
+    skin_types: ["oily", "combination", "normal"],
+    concerns: ["pigmentation", "dullness", "aging"],
+  },
+  {
+    id: 3,
+    name: "Neutrogena Hydro Boost Water Gel",
+    brand: "Neutrogena",
+    description: "Refreshing water gel hydration.",
+    price: 3800,
+    image: "/images/ne.jpg",
+    product_type: "moisturizer",
+    skin_types: ["oily", "combination", "normal"],
+    concerns: ["dryness", "dullness"],
+  },
+  {
+    id: 4,
+    name: "Cetaphil Moisturizing Lotion",
+    brand: "Cetaphil",
+    description: "Lightweight daily hydration.",
+    price: 4400,
+    image: "/images/ce.jpg",
+    product_type: "moisturizer",
+    skin_types: ["dry", "sensitive", "normal"],
+    concerns: ["dryness", "sensitivity"],
+  },
+  {
+    id: 5,
+    name: "Aveeno Daily Moisturizing Lotion",
+    brand: "Aveeno",
+    description: "Light daily hydration for soft, smooth skin.",
+    price: 3200,
+    image: "/images/ave.jpg",
+    product_type: "moisturizer",
+    skin_types: ["dry", "sensitive", "normal"],
+    concerns: ["dryness", "sensitivity", "aging"],
+  },
+  {
+    id: 6,
+    name: "La Roche-Posay Effaclar Purifying Foaming Gel",
+    brand: "La Roche-Posay",
+    description: "Purifying cleanser for oily and acne-prone skin.",
+    price: 4500,
+    image: "/images/laroche.png",
+    product_type: "cleanser",
+    skin_types: ["oily", "combination"],
+    concerns: ["acne", "dullness"],
+  },
+  {
+    id: 7,
+    name: "The Ordinary Salicylic Acid 2% Solution",
+    brand: "The Ordinary",
+    description: "Targets blemishes and unclogs pores.",
+    price: 2800,
+    image: "/images/ord.png",
+    product_type: "serum",
+    skin_types: ["oily"],
+    concerns: ["dullness"],
+  },
+  {
+    id: 8,
+    name: "Paula's Choice 2% BHA Liquid Exfoliant",
+    brand: "Paula's Choice",
+    description: "Gentle exfoliant for clear, smooth skin.",
+    price: 5200,
+    image: "/images/ne.jpg",
+    product_type: "toner",
+    skin_types: ["oily", "combination", "normal"],
+    concerns: ["acne", "pigmentation"],
+  },
+  {
+    id: 9,
+    name: "COSRX Advanced Snail 96 Mucin Power Essence",
+    brand: "COSRX",
+    description: "Hydrating essence that soothes and repairs skin.",
+    price: 2400,
+    image: "/images/essence.png",
+    product_type: "essence",
+    skin_types: ["normal", "dry", "sensitive"],
+    concerns: ["sensitivity", "dryness"],
+  },
+  {
+    id: 10,
+    name: "Olay Regenerist Micro-Sculpting Cream",
+    brand: "Olay",
+    description: "Anti-aging moisturizer with hyaluronic acid.",
+    price: 6000,
+    image: "/images/olay.png",
+    product_type: "moisturizer",
+    skin_types: ["normal", "dry"],
+    concerns: ["aging"],
+  },
+  {
+    id: 11,
+    name: "Simple Refreshing Facial Wash",
+    brand: "Simple",
+    description: "Fragrance-free cleanser for sensitive skin.",
+    price: 2200,
+    image: "/images/simple.png",
+    product_type: "cleanser",
+    skin_types: ["sensitive", "normal"],
+    concerns: ["sensitivity"],
+  },
+  {
+    id: 12,
+    name: "Beauty of Joseon Relief Sun SPF50+",
+    brand: "Beauty of Joseon",
+    description: "Lightweight daily sunscreen with rice and probiotics.",
+    price: 4500,
+    image: "/images/spf.png",
+    product_type: "sunscreen",
+    skin_types: ["normal", "dry", "sensitive", "combination"],
+    concerns: ["pigmentation", "aging", "dryness"],
+  },
+  {
+    id: 13,
+    name: "Differin Daily Cleanser",
+    brand: "Differin",
+    description: "Gentle daily cleanser for acne-prone skin",
+    price: 3600,
+    image: "/images/diff.png",
+    product_type: "cleanser",
+    skin_types: ["oily", "combination"],
+    concerns: ["acne"],
+  },
+  {
+    id: 14,
+    name: "Supergoop! Unseen Sunscreen SPF 40",
+    brand: "Supergoop!",
+    description: "Weightless, invisible gel sunscreen with a primer finish.",
+    price: 5200,
+    image: "/images/supergoop.png",
+    product_type: "sunscreen",
+    skin_types: ["oily", "combination", "normal"],
+    concerns: ["aging", "dullness"],
+  },
+  {
+    id: 15,
+    name: "La Roche-Posay Anthelios UVMune 400 SPF50+",
+    brand: "La Roche-Posay",
+    description: "High-protection fluid sunscreen for sensitive skin.",
+    price: 4800,
+    image: "/images/anthelios.png",
+    product_type: "sunscreen",
+    skin_types: ["dry", "sensitive", "normal"],
+    concerns: ["pigmentation", "aging", "sensitivity"],
+  },
+];
 
-const skinTypeOptions: { label: string; value: string | null }[] = [
-  { label: "All", value: null },
+const skinTypeOptions = [
+  { label: "All", value: "all" },
   { label: "Oily", value: "oily" },
   { label: "Dry", value: "dry" },
   { label: "Combination", value: "combination" },
@@ -49,98 +211,39 @@ const concerns = [
   { label: "Dullness", value: "dullness", sub: "Glow" },
 ];
 
-function ProductsContent() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
+export default function ProductsPage() {
+  const [selectedSkinType, setSelectedSkinType] = useState("all");
+  const [selectedProductTypes, setSelectedProductTypes] = useState<string[]>([]);
+  const [selectedConcerns, setSelectedConcerns] = useState<string[]>([]);
 
-  const skinType = searchParams.get("skin_type");
-  const productTypeParam = searchParams.get("product_type") ?? "";
-  const concernParam = searchParams.get("concern") ?? "";
-  const searchParam = searchParams.get("search") ?? "";
-
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [searchInput, setSearchInput] = useState(searchParam);
-  const { addToCart } = useCart();
-
-  useEffect(() => {
-    setSearchInput(searchParam);
-  }, [searchParam]);
-
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (skinType) params.set("skin_type", skinType);
-    if (productTypeParam) params.set("product_type", productTypeParam);
-    if (concernParam) params.set("concern", concernParam);
-    if (searchParam) params.set("search", searchParam);
-
-    const query = params.toString();
-   const url = `https://skinova-backend-pqep.onrender.com/api/v1/products${query ? `?${query}` : ""}`;
-
-    setLoading(true);
-    setError(null);
-
-    fetch(url)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`Backend returned ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        setProducts(data.products ?? []);
-      })
-      .catch((err) => {
-        console.error("Failed to fetch products:", err);
-        setError("Could not load products. Make sure Laravel is running on port 8000.");
-        setProducts([]);
-      })
-      .finally(() => setLoading(false));
-  }, [skinType, productTypeParam, concernParam, searchParam]);
-
-  const buildUrl = (
-    nextSkinType: string | null,
-    nextProductTypes: string,
-    nextConcerns: string,
-    nextSearch: string
-  ) => {
-    const params = new URLSearchParams();
-    if (nextSkinType) params.set("skin_type", nextSkinType);
-    if (nextProductTypes) params.set("product_type", nextProductTypes);
-    if (nextConcerns) params.set("concern", nextConcerns);
-    if (nextSearch) params.set("search", nextSearch);
-    const qs = params.toString();
-    return `/products${qs ? `?${qs}` : ""}`;
-  };
-
-  const selectedProductTypes = productTypeParam ? productTypeParam.split(",") : [];
-  const selectedConcerns = concernParam ? concernParam.split(",") : [];
-
-  const handleSkinType = (value: string | null) => {
-    router.push(buildUrl(value, productTypeParam, concernParam, searchParam));
-  };
+ 
 
   const toggleProductType = (value: string) => {
-    const next = selectedProductTypes.includes(value)
-      ? selectedProductTypes.filter((t) => t !== value)
-      : [...selectedProductTypes, value];
-    router.push(buildUrl(skinType, next.join(","), concernParam, searchParam));
+    setSelectedProductTypes((prev) =>
+      prev.includes(value) ? prev.filter((t) => t !== value) : [...prev, value]
+    );
   };
 
   const toggleConcern = (value: string) => {
-    const next = selectedConcerns.includes(value)
-      ? selectedConcerns.filter((c) => c !== value)
-      : [...selectedConcerns, value];
-    router.push(buildUrl(skinType, productTypeParam, next.join(","), searchParam));
+    setSelectedConcerns((prev) =>
+      prev.includes(value) ? prev.filter((c) => c !== value) : [...prev, value]
+    );
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push(buildUrl(skinType, productTypeParam, concernParam, searchInput.trim()));
-  };
+  const filteredProducts = products.filter((product) => {
+    const matchesSkinType =
+      selectedSkinType === "all" || product.skin_types.includes(selectedSkinType);
 
-  const heading = skinType
-    ? `Recommended for ${skinTypeLabels[skinType] ?? skinType}`
-    : "All Products";
+    const matchesType =
+      selectedProductTypes.length === 0 ||
+      selectedProductTypes.includes(product.product_type);
+
+    const matchesConcern =
+      selectedConcerns.length === 0 ||
+      selectedConcerns.some((c) => product.concerns.includes(c));
+
+    return matchesSkinType && matchesType && matchesConcern;
+  });
 
   return (
     <main className="min-h-screen bg-[#F7F7F2] py-12 px-4 md:px-8">
@@ -151,178 +254,97 @@ function ProductsContent() {
             Skinova Catalog
           </p>
           <h1 className="text-3xl md:text-4xl font-serif font-bold text-[#454B3B]">
-            {heading}
+            {selectedSkinType === "all"
+              ? "All Products"
+              : `Recommended for ${selectedSkinType} skin`}
           </h1>
           <div className="w-12 h-0.5 bg-[#899477] rounded-full mt-3 mb-2" />
-          {skinType && (
-            <p className="text-sm text-gray-500">
-              Matched to your quiz result.{" "}
-              <Link href="/quiz" className="text-[#454B3B] underline hover:text-[#899477]">
-                Take quiz
-              </Link>
-            </p>
-          )}
+          <Link href="/quiz" className="text-sm text-[#454B3B] underline hover:text-[#899477]">
+            Take quiz
+          </Link>
         </div>
 
-        {/* Search bar */}
-        <form onSubmit={handleSearchSubmit} className="max-w-md mx-auto mb-6">
-          <div className="flex items-center bg-white border border-gray-200 rounded-full px-4 py-2 shadow-sm focus-within:border-[#454B3B] transition-colors">
-            <svg
-              className="w-4 h-4 text-gray-400 mr-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"
-              />
-            </svg>
-            <input
-              type="text"
-              placeholder="Search products or brands…"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="flex-1 bg-transparent outline-none text-sm text-[#454B3B] placeholder-gray-400"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchInput("");
-                  router.push(buildUrl(skinType, productTypeParam, concernParam, ""));
-                }}
-                className="text-gray-400 hover:text-[#454B3B] text-xs"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </form>
-
-        {/* Skin Type Filter Pills */}
+    
         <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
-          {skinTypeOptions.map((opt) => {
-            const isActive = (skinType ?? null) === opt.value;
-            return (
-              <button
-                key={opt.label}
-                onClick={() => handleSkinType(opt.value)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-colors ${
-                  isActive
-                    ? "bg-[#454B3B] text-white"
-                    : "bg-white text-[#454B3B] border border-[#454B3B]/20 hover:border-[#454B3B]"
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+          {skinTypeOptions.map((opt) => (
+            <button
+              key={opt.value}
+              onClick={() => setSelectedSkinType(opt.value)}
+              className={`px-4 py-2 rounded-full text-xs font-semibold tracking-wider uppercase transition-colors ${
+                selectedSkinType === opt.value ? "bg-[#454B3B] text-white"
+                  : "bg-white text-[#454B3B] border border-[#454B3B]/20 hover:border-[#454B3B]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
 
         <div className="flex flex-col lg:flex-row gap-8">
+         
           <aside className="w-full lg:w-64 shrink-0 space-y-6">
-            {/* Product Types */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
               <h3 className="text-xs font-bold text-[#454B3B] uppercase tracking-widest mb-4">
                 Product Type
               </h3>
               <div className="space-y-3">
-                {productTypes.map((t) => {
-                  const checked = selectedProductTypes.includes(t.value);
-                  return (
-                    <label
-                      key={t.value}
-                      className="flex items-start gap-3 cursor-pointer group"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleProductType(t.value)}
-                        className="mt-1 w-4 h-4 accent-[#454B3B] rounded border-gray-300 cursor-pointer"
-                      />
-                      <span className="flex flex-col">
-                        <span className="text-sm text-[#454B3B] font-medium group-hover:text-[#68715B]">
-                          {t.label}
-                        </span>
-                        <span className="text-[10px] text-gray-400 uppercase tracking-wider">
-                          {t.sub}
-                        </span>
-                      </span>
-                    </label>
-                  );
-                })}
+                {productTypes.map((t) => (
+                  <label key={t.value} className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedProductTypes.includes(t.value)}
+                      onChange={() => toggleProductType(t.value)}
+                      className="mt-1 w-4 h-4 accent-[#454B3B]"
+                    />
+                    <span className="flex flex-col">
+                      <span className="text-sm text-[#454B3B] font-medium">{t.label}</span>
+                      <span className="text-[10px] text-gray-400 uppercase">{t.sub}</span>
+                    </span>
+                  </label>
+                ))}
               </div>
             </div>
 
-            {/* Skin Concerns */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
               <h3 className="text-xs font-bold text-[#454B3B] uppercase tracking-widest mb-4">
                 Skin Concerns
               </h3>
               <div className="space-y-3">
-                {concerns.map((c) => {
-                  const checked = selectedConcerns.includes(c.value);
-                  return (
-                    <label
-                      key={c.value}
-                      className="flex items-start gap-3 cursor-pointer group"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleConcern(c.value)}
-                        className="mt-1 w-4 h-4 accent-[#454B3B] rounded border-gray-300 cursor-pointer"
-                      />
-                      <span className="flex flex-col">
-                        <span className="text-sm text-[#454B3B] font-medium group-hover:text-[#68715B]">
-                          {c.label}
-                        </span>
-                        <span className="text-[10px] text-gray-400 uppercase tracking-wider">
-                          {c.sub}
-                        </span>
-                      </span>
-                    </label>
-                  );
-                })}
+                {concerns.map((c) => (
+                  <label key={c.value} className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedConcerns.includes(c.value)}
+                      onChange={() => toggleConcern(c.value)}
+                      className="mt-1 w-4 h-4 accent-[#454B3B]"
+                    />
+                    <span className="flex flex-col">
+                      <span className="text-sm text-[#454B3B] font-medium">{c.label}</span>
+                      <span className="text-[10px] text-gray-400 uppercase">{c.sub}</span>
+                    </span>
+                  </label>
+                ))}
               </div>
             </div>
           </aside>
 
           <div className="flex-1">
-            {loading && (
-              <p className="text-center text-gray-400 text-sm py-20">Loading products…</p>
-            )}
-
-            {!loading && error && (
-              <div className="text-center py-20">
-                <p className="text-red-400 text-sm mb-2">{error}</p>
-                <p className="text-xs text-gray-400">
-                  Check that your Laravel server is running (`php artisan serve`).
-                </p>
-              </div>
-            )}
-
-            {!loading && !error && products.length === 0 && (
+            {filteredProducts.length === 0 ? (
               <p className="text-center text-gray-400 text-sm py-20">
                 No products matched these filters yet.
               </p>
-            )}
-
-            {!loading && !error && products.length > 0 && (
+            ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                {products.map((product) => (
+                {filteredProducts.map((product) => (
                   <div
                     key={product.id}
-                    className="group flex flex-col bg-white rounded-lg border border-gray-100 hover:shadow-md transition-shadow"
+                    className="flex flex-col bg-white rounded-lg border border-gray-100 hover:shadow-md transition-shadow"
                   >
                     <div className="relative h-[200px] bg-[#F7F7F2] overflow-hidden p-4">
                       <img
                         src={product.image}
                         alt={product.name}
-                        className="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-contain mix-blend-multiply"
                       />
                     </div>
                     <div className="p-4 flex flex-col flex-grow text-center">
@@ -332,35 +354,12 @@ function ProductsContent() {
                       <p className="text-[10px] text-gray-500 mb-2">
                         {product.description}
                       </p>
-
-                      <div className="flex items-center justify-center gap-1 mb-2">
-                        {[...Array(5)].map((_, i) => (
-                          <svg
-                            key={i}
-                            className="w-3 h-3 text-orange-400"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                          >
-                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                          </svg>
-                        ))}
-                      </div>
-
                       <p className="text-sm font-bold text-[#454B3B] mb-3">
                         {product.price} ETB
                       </p>
-
                       <button
-                        onClick={() =>
-                          addToCart({
-                            id: product.id,
-                            name: product.name,
-                            price: product.price,
-                            image: product.image,
-                            brand: product.brand,
-                          })
-                        }
-                        className="mt-auto w-full bg-[#454B3B] text-white text-[10px] font-bold tracking-widest py-2 rounded hover:bg-[#68715B] transition-colors"
+                        
+                        className="mt-auto w-full bg-[#454B3B] text-white text-[10px] font-bold tracking-widest py-2 rounded hover:bg-[#68715B]"
                       >
                         ADD TO CART
                       </button>
@@ -373,13 +372,5 @@ function ProductsContent() {
         </div>
       </div>
     </main>
-  );
-}
-
-export default function ProductsPage() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F7F7F2]" />}>
-      <ProductsContent />
-    </Suspense>
   );
 }

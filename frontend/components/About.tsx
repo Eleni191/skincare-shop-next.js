@@ -3,8 +3,6 @@ import Link from "next/link";
 export default function AboutPage() {
   return (
     <main className="bg-white min-h-screen">
-      
-      {/* 1. HERO SECTION FOR ABOUT PAGE */}
       <section className="bg-[#E8EBDD] py-20 px-4 text-center">
         <h1 className="text-4xl md:text-5xl font-serif font-bold text-[#454B3B] mb-4">
           Our Story
@@ -14,7 +12,6 @@ export default function AboutPage() {
         </p>
       </section>
 
-      {/* 2. FULL BRAND STORY */}
       <section className="max-w-4xl mx-auto py-16 px-4 md:px-8 text-center">
         <h2 className="text-2xl font-serif font-bold text-[#454B3B] mb-6">How it all started</h2>
         <p className="text-gray-600 leading-relaxed mb-6">
@@ -25,7 +22,6 @@ export default function AboutPage() {
         </p>
       </section>
 
-      {/* 3. CTA TO SHOP */}
       <section className="text-center pb-20">
         <Link 
           href="/shop" 

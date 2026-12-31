@@ -1,12 +1,78 @@
 <?php
+
 namespace App\Http\Controllers\Api;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-   
+    public function index(Request $request): JsonResponse
+    {
+        $skinType    = $request->query('skin_type');
+        $concern     = $request->query('concern');
+        $productType = $request->query('product_type');
+        $search      = $request->query('search');
+
+        $products = $this->products();
+
+        // Filter by skin type
+        if ($skinType && in_array($skinType, ['oily', 'dry', 'combination', 'normal', 'sensitive'], true)) {
+            $products = array_values(array_filter($products, function ($product) use ($skinType) {
+                return in_array($skinType, $product['skin_types'], true);
+            }));
+        }
+
+        // Filter by multiple concerns (comma-separated)
+        if ($concern) {
+            $concernList = array_filter(explode(',', $concern));
+            $validConcerns = ['acne', 'aging', 'dryness', 'pigmentation', 'sensitivity', 'dullness'];
+            $concernList = array_values(array_intersect($concernList, $validConcerns));
+
+            if (count($concernList) > 0) {
+                $products = array_values(array_filter($products, function ($product) use ($concernList) {
+                    return count(array_intersect($concernList, $product['concerns'])) > 0;
+                }));
+            }
+        }
+
+        // Filter by multiple product types (comma-separated)
+        if ($productType) {
+            $typeList = array_filter(explode(',', $productType));
+            $validTypes = ['cleanser', 'serum', 'moisturizer', 'sunscreen', 'toner', 'essence'];
+            $typeList = array_values(array_intersect($typeList, $validTypes));
+
+            if (count($typeList) > 0) {
+                $products = array_values(array_filter($products, function ($product) use ($typeList) {
+                    return in_array($product['product_type'] ?? '', $typeList, true);
+                }));
+            }
+        }
+
+        // Filter by search term (name or brand, case-insensitive)
+        if ($search && trim($search) !== '') {
+            $term = mb_strtolower(trim($search));
+            $products = array_values(array_filter($products, function ($product) use ($term) {
+                $name = mb_strtolower($product['name'] ?? '');
+                $brand = mb_strtolower($product['brand'] ?? '');
+                return str_contains($name, $term) || str_contains($brand, $term);
+            }));
+        }
+
+        $cleanProducts = array_map(function ($product) {
+            unset($product['skin_types'], $product['concerns']);
+            return $product;
+        }, $products);
+
+        return response()->json([
+            'products' => $cleanProducts,
+            'skin_type_filter' => $skinType,
+            'concern_filter' => $concern,
+            'product_type_filter' => $productType,
+            'search' => $search,
+        ]);
+    }
 
     private function products(): array
     {

@@ -93,12 +93,13 @@ export default function QuizPage() {
   const [result, setResult] = useState<SkinType | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const totalQuestions = questions.length;
+ const totalQuestions = questions.length;
 
   const handleSelect = (questionKey: string, value: SkinType) => {
     const updatedAnswers = { ...answers, [questionKey]: value };
     setAnswers(updatedAnswers);
-    if (step < 6) {
+
+    if (step < totalQuestions) {
       setStep(step + 1);
     } else {
       submitAnswers(updatedAnswers);
@@ -107,53 +108,50 @@ export default function QuizPage() {
 
   const submitAnswers = async (finalAnswers: Record<string, SkinType>) => {
     setSubmitting(true);
+    setError(null);
     try {
       const res = await fetch("https://skinova-backend-pqep.onrender.com/api/v1/quiz/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(finalAnswers)
+        body: JSON.stringify(finalAnswers),
       });
-      if (!res.ok) 
-        {
-          throw new Error();
-        }
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
       const data = await res.json();
       setResult(data.skin_type as SkinType);
       setStep(totalQuestions + 1);
     } catch {
       setError("Could not reach the server. Please try again.");
     } finally {
-      setSubmitting(false); 
+      setSubmitting(false);
     }
   };
 
   const handleBack = () => {
-    if (step > 1) 
-      {
-        setStep(step - 1);
-      }
+    if (step > 1) setStep(step - 1);
   };
+
   const resetQuiz = () => {
     setStep(0);
     setAnswers({});
     setResult(null);
+    setError(null);
   };
 
   if (step === 0) {
     return (
       <main className="min-h-[80vh] flex items-center justify-center bg-[#E8EBDD] ">
         <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 max-w-md w-full text-center">
-         < p className=" text-[#899477] mb-4">SKINOVA</p>
-          <h1 className="text-3xl  font-serif font-bold text-[#454B3B] ">
+         < p className="t text-[#899477] mb-4">SKINOVA</p>
+          <h1 className="text-3xl md:text-4xl font-serif font-bold text-[#454B3B] ">
             Find Your Skin Type
           </h1>
-          <div className="w-12 h-0.5 bg-[#899477] mx-auto mt-2 mb-6" />
+          <div className="w-12 h-0.5 bg-[#899477] mx-auto mb-6" />
           <p className="text-sm text-gray-600 mb-8">
             Answer 6 quick questions, and we'll match you with products suited to your skin.
           </p>
           <button
             onClick={() => setStep(1)}
-            className="w-full bg-[#454B3B] text-white py-3 rounded-lg font-semibold hover:bg-[#68715B] "
+            className="w-full bg-[#454B3B] text-white py-3 rounded-lg font-semibold hover:bg-[#68715B] transition-colors"
           >
             Start the Quiz
           </button>
@@ -165,13 +163,13 @@ export default function QuizPage() {
     );
   }
 
-  if (step >= 1 && step <= 6) {
+  if (step >= 1 && step <= totalQuestions) {
     const question = questions[step - 1];
     const progress = (step / totalQuestions) * 100;
 
     return (
       <main className="min-h-[80vh] flex flex-col justify-center bg-white px-4 py-12">
-        <div className="max-w-lg mx-auto">
+        <div className="max-w-lg mx-auto w-full">
           <div className="flex items-center justify-between mb-2">
             <button
               onClick={handleBack}
@@ -182,13 +180,13 @@ export default function QuizPage() {
               ← Back
             </button>
             <span className="text-xs text-gray-400">
-              Question {step} of 6
+              Question {step} of {totalQuestions}
             </span>
           </div>
 
-          <div className="w-full h-1 bg-[#E8EBDD] rounded-full mb-10 ">
+          <div className="w-full h-1 bg-[#E8EBDD] rounded-full mb-10 overflow-hidden">
             <div
-              className="h-full bg-[#454B3B] rounded-full  "
+              className="h-full bg-[#454B3B] rounded-full transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -202,7 +200,7 @@ export default function QuizPage() {
               <button
                 key={opt.value}
                 onClick={() => handleSelect(question.key, opt.value)}
-                disabled={submitting === true}
+                disabled={submitting}
                 className="w-full text-left px-5 py-4 rounded-lg border border-gray-200 bg-white text-[#454B3B] font-medium hover:border-[#454B3B] hover:bg-[#F7F7F2] transition-colors disabled:opacity-50"
               >
                 {opt.label}
@@ -210,40 +208,44 @@ export default function QuizPage() {
             ))}
           </div>
 
-         
+          {submitting && (
+            <p className="text-xs text-gray-400 mt-4 text-center">Finding your match…</p>
+          )}
         </div>
       </main>
     );
   }
 
-   return (
-  <main className="min-h-[80vh] flex items-center justify-center bg-[#E8EBDD] px-4">
-    <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 max-w-md w-full text-center">
-      <p className="text-xs tracking-[0.2em] text-[#899477] mb-4">SKINOVA</p>
-      <p className="text-sm text-gray-500 mb-2">Your skin type is</p>
-      <div className="inline-block bg-[#454B3B] text-white px-6 py-2 rounded-full text-lg font-bold tracking-wider uppercase mb-4">
-        {result}
-      </div>
-      <p className="text-sm text-gray-600 mb-8">
-        {result && skinTypeDescriptions[result]}
-      </p>
+  const finalType = result ?? "normal";
 
-      <Link
-        href={`/products?skin_type=${result}`}
-        className="block w-full bg-[#454B3B] text-white py-3 rounded-lg font-semibold hover:bg-[#68715B]  mb-3"
-      >
-        See Recommended Products
-      </Link>
-      <button
-        onClick={resetQuiz}
-        className="text-sm text-[#899477] hover:text-[#454B3B] underline"
-      >
-        Take quiz
-      </button>
-      <p className="text-[11px] text-gray-400 mt-6">
-        Based on your answers, not a medical assessment.
-      </p>
-    </div>
-  </main>
-);
+  return (
+    <main className="min-h-[80vh] flex items-center justify-center bg-[#E8EBDD] px-4">
+      <div className="bg-white rounded-2xl shadow-lg p-8 md:p-12 max-w-md w-full text-center">
+        <p className="text-xs tracking-[0.2em] text-[#899477] uppercase mb-4">Skinova</p>
+        <p className="text-sm text-gray-500 mb-2">Your skin type is</p>
+        <div className="inline-block bg-[#454B3B] text-white px-6 py-2 rounded-full text-lg font-bold tracking-wider uppercase mb-4">
+          {finalType}
+        </div>
+        <p className="text-sm text-gray-600 mb-8">{skinTypeDescriptions[finalType]}</p>
+
+        {error && <p className="text-xs text-orange-500 mb-4">{error}</p>}
+
+        <Link
+          href={`/products?skin_type=${finalType}`}
+          className="block w-full bg-[#454B3B] text-white py-3 rounded-lg font-semibold hover:bg-[#68715B] transition-colors mb-3"
+        >
+          See Recommended Products
+        </Link>
+        <button
+          onClick={resetQuiz}
+          className="text-sm text-[#899477] hover:text-[#454B3B] underline"
+        >
+          Take quiz
+        </button>
+        <p className="text-[11px] text-gray-400 mt-6">
+           Based on your answers, not a medical assessment.
+        </p>
+      </div>
+    </main>
+  );
 }

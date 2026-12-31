@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
-
+import { useCart } from "./CartContext";
 
 function BestSellers() {
- 
+  const { addToCart } = useCart();
 
   return (
     <section className="w-full bg-[#F7F7F2] py-16 px-4 md:px-8">
       <div className="max-w-[1400px] mx-auto">
 
+        {/* Header */}
         <div className="flex flex-col items-center text-center mb-8">
           <h2 className="text-2xl md:text-3xl font-serif font-bold text-[#454B3B] tracking-widest uppercase">
             Bestsellers
@@ -22,8 +23,10 @@ function BestSellers() {
     Take the quiz →
   </Link>
 </div>
+        {/* 5-Column Product Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
           
+          {/* Product 1 */}
           <div className="group flex flex-col bg-white rounded-lg border border-gray-100 hover:shadow-md transition-shadow">
             <div className="relative h-[200px] bg-[#F7F7F2] overflow-hidden p-4">
               <img 
@@ -46,9 +49,15 @@ function BestSellers() {
 
               <p className="text-sm font-bold text-[#454B3B] mb-3">4000 ETB</p>
               
-      
+              {/* CONNECTED BUTTON */}
               <button 
-               
+                onClick={() => addToCart({ 
+                  id: 1, 
+                  name: "Cerave Hydrating Cleanser", 
+                  price: 4000, 
+                  image: "/images/cerave.jpg",
+                  brand: "CeraVe"
+                })}
                 className="mt-auto w-full bg-[#454B3B] text-white text-[10px] font-bold tracking-widest py-2 rounded hover:bg-[#68715B] transition-colors"
               >
                 ADD TO CART
@@ -56,6 +65,7 @@ function BestSellers() {
             </div>
           </div>
 
+          {/* Product 2 */}
           <div className="group flex flex-col bg-white rounded-lg border border-gray-100 hover:shadow-md transition-shadow">
             <div className="relative h-[200px] bg-[#F7F7F2] overflow-hidden p-4">
               <img 
@@ -75,9 +85,16 @@ function BestSellers() {
                 ))}
               </div>
               <p className="text-sm font-bold text-[#454B3B] mb-3">3200 ETB</p>
-          
+              
+              {/* CONNECTED BUTTON */}
               <button 
-                
+                onClick={() => addToCart({ 
+                  id: 2, 
+                  name: "Dr. Rashel Vitamin C Serum", 
+                  price: 3200, 
+                  image: "/images/dr.jpg",
+                  brand: "Dr. Rashel"
+                })}
                 className="mt-auto w-full bg-[#454B3B] text-white text-[10px] font-bold tracking-widest py-2 rounded hover:bg-[#68715B] transition-colors"
               >
                 ADD TO CART
@@ -85,6 +102,7 @@ function BestSellers() {
             </div>
           </div>
 
+          {/* Product 3 */}
           <div className="group flex flex-col bg-white rounded-lg border border-gray-100 hover:shadow-md transition-shadow">
             <div className="relative h-[200px] bg-[#F7F7F2] overflow-hidden p-4">
               <img 
@@ -104,9 +122,16 @@ function BestSellers() {
                 ))}
               </div>
               <p className="text-sm font-bold text-[#454B3B] mb-3">3800 ETB</p>
-      
+              
+              {/* CONNECTED BUTTON */}
               <button 
-                
+                onClick={() => addToCart({ 
+                  id: 3, 
+                  name: "Neutrogena Hydro Boost Water Gel", 
+                  price: 3800, 
+                  image: "/images/ne.jpg",
+                  brand: "Neutrogena"
+                })}
                 className="mt-auto w-full bg-[#454B3B] text-white text-[10px] font-bold tracking-widest py-2 rounded hover:bg-[#68715B] transition-colors"
               >
                 ADD TO CART
@@ -114,6 +139,7 @@ function BestSellers() {
             </div>
           </div>
 
+          {/* Product 4 */}
           <div className="group flex flex-col bg-white rounded-lg border border-gray-100 hover:shadow-md transition-shadow">
             <div className="relative h-[200px] bg-[#F7F7F2] overflow-hidden p-4">
               <img 
@@ -133,9 +159,16 @@ function BestSellers() {
                 ))}
               </div>
               <p className="text-sm font-bold text-[#454B3B] mb-3">4400 ETB</p>
- 
+              
+              {/* CONNECTED BUTTON */}
               <button 
-                
+                onClick={() => addToCart({ 
+                  id: 4, 
+                  name: "Cetaphil Moisturizing Lotion", 
+                  price: 4400, 
+                  image: "/images/ce.jpg",
+                  brand: "Cetaphil"
+                })}
                 className="mt-auto w-full bg-[#454B3B] text-white text-[10px] font-bold tracking-widest py-2 rounded hover:bg-[#68715B] transition-colors"
               >
                 ADD TO CART
@@ -143,6 +176,7 @@ function BestSellers() {
             </div>
           </div>
 
+          {/* Product 5 */}
           <div className="group flex flex-col bg-white rounded-lg border border-gray-100 hover:shadow-md transition-shadow">
             <div className="relative h-[200px] bg-[#F7F7F2] overflow-hidden p-4">
               <img 
@@ -162,9 +196,16 @@ function BestSellers() {
                 ))}
               </div>
               <p className="text-sm font-bold text-[#454B3B] mb-3">3200 ETB</p>
-  
+              
+              {/* CONNECTED BUTTON */}
               <button 
-               
+                onClick={() => addToCart({ 
+                  id: 5, 
+                  name: "Aveeno Daily Moisturizing Lotion", 
+                  price: 3200, 
+                  image: "/images/ave.jpg",
+                  brand: "Aveeno"
+                })}
                 className="mt-auto w-full bg-[#454B3B] text-white text-[10px] font-bold tracking-widest py-2 rounded hover:bg-[#68715B] transition-colors"
               >
                 ADD TO CART
